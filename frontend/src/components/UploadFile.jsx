@@ -1,9 +1,7 @@
 import { AlertCircleIcon, FileIcon, ImageUpIcon, XIcon } from "lucide-react";
 import { useEffect } from "react";
 
-import { useFileUpload } from "@/hooks/use-file-upload"; // Assuming this hook exists and works
-
-// Let's name it differently to avoid confusion if the original is still used
+import { useFileUpload } from "@/hooks/use-file-upload"; 
 export default function GenericFileUpload({ onFileChange, onFileRemove, isUploaded }) {
   const maxSizeMB = 5;
   const maxSize = maxSizeMB * 1024 * 1024; // 5MB default
@@ -119,9 +117,9 @@ export default function GenericFileUpload({ onFileChange, onFileRemove, isUpload
             <button
               type="button"
               className="focus-visible:border-ring focus-visible:ring-ring/50 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition-[color,box-shadow] outline-none hover:bg-black/80 focus-visible:ring-[3px]"
-              // Use the removeFile function from the hook, passing the file's ID
+              
               onClick={(e) => {
-                  e.stopPropagation(); // Prevent triggering the main div's onClick
+                  e.stopPropagation(); 
                   removeFile(files[0]?.id);
               }}
               aria-label="Remove file"

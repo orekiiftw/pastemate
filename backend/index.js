@@ -13,7 +13,7 @@ const app = express();
 connectDB();
 
 app.use(cors({
-  origin: 'https://any-share-eight.vercel.app',
+  origin: 'http://pastemate.orekii.me',
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
@@ -26,5 +26,7 @@ app.use('/api/fetch-content', fetchContentRouter);
 
 fs.mkdir('uploads', { recursive: true }).catch(console.error);
 
-// Export the app for Vercel serverless functions
-export default app;
+
+app.listen(3000, () => {
+  console.log('Server is running on port 3000');
+});
