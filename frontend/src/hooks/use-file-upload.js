@@ -49,7 +49,10 @@ export const useFileUpload = (options = {}) => {
   }, [accept, maxSize]);
 
   const createPreview = useCallback((file) => {
-    return file instanceof File ? URL.createObjectURL(file) : file.url;
+    if (file instanceof File && file.type.startsWith("image/")) { // FIX: Only create preview for images
+      return URL.createObjectURL(file);
+    }
+    return file.url || null; // Non-images get no preview
   }, []);
 
   const generateUniqueId = useCallback((file) => {
@@ -106,7 +109,7 @@ export const useFileUpload = (options = {}) => {
         validFiles.push({
           file,
           id: generateUniqueId(file),
-          preview: createPreview(file),
+          preview: createPreview(file), // Now only sets for images
         });
       }
     });
