@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import UploadFile from './UploadFile';
 
-export default function MultiInput({ onBack }) {
+export default function MultiInput() {  // Removed onBack prop – no internal back button needed
   const [mode, setMode] = useState('Text');
   const [text, setText] = useState('');
   const [file, setFile] = useState(null);
@@ -23,7 +23,7 @@ export default function MultiInput({ onBack }) {
       const data = await res.json();
       console.log(`[DEBUG] ${mode} Upload Response:`, data); // DEBUG: Log raw response
 
-      // FIX: Robust token extraction (tries common paths)
+      // Robust token extraction (tries common paths)
       let t = data.token || data.dbResponse?.token || data.data?.token;
       if (!t) {
         console.error('[DEBUG] No token found in response structure');
@@ -42,7 +42,6 @@ export default function MultiInput({ onBack }) {
 
   return (
     <div className="max-w-md mx-auto backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
-      <button onClick={onBack} className="mb-4 text-gray-400 hover:text-cyan-400">← back</button>
       <h2 className="text-xl font-bold mb-6">upload</h2>
 
       <div className="flex gap-2 mb-6">
@@ -50,8 +49,8 @@ export default function MultiInput({ onBack }) {
           <button
             key={m}
             onClick={() => setMode(m)}
-            className={`flex-1 py-2 rounded transition-colors ${
-              mode === m ? 'bg-cyan-900/30 border border-cyan-700 text-cyan-300' : 'bg-gray-800 hover:bg-gray-700'
+            className={`flex-1 py-2 rounded-xl transition-all duration-200 ${
+              mode === m ? 'bg-cyan-900/40 border border-cyan-600 text-cyan-200 shadow-md' : 'bg-black/20 border border-white/10 hover:bg-cyan-900/20 hover:border-cyan-500/50'
             }`}
           >
             {m}
@@ -63,7 +62,7 @@ export default function MultiInput({ onBack }) {
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="w-full px-3 py-2 bg-[#0A0A0A] border border-gray-700 rounded focus:outline-none focus:border-cyan-600 resize-none h-32"
+          className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-xl resize-none h-32 focus:outline-none focus:border-cyan-400 transition-all duration-200"
           placeholder="type here..."
         />
       ) : (
@@ -75,17 +74,17 @@ export default function MultiInput({ onBack }) {
       <button
         onClick={upload}
         disabled={loading || (mode === 'Text' ? !text.trim() : !file)}
-        className={`mt-4 w-full py-2 rounded font-medium transition-all active:scale-[0.98] ${
+        className={`mt-4 w-full py-2 rounded-xl font-medium transition-all duration-200 active:scale-[0.98] ${
           loading || (mode === 'Text' ? !text.trim() : !file)
-            ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
-            : 'bg-cyan-900/30 border border-cyan-800 text-cyan-300 hover:bg-cyan-900/40'
+            ? 'bg-gray-800/50 text-gray-500 cursor-not-allowed'
+            : 'bg-cyan-900/40 border border-cyan-600 text-cyan-200 hover:bg-cyan-900/60 hover:shadow-lg'
         }`}
       >
         {loading ? 'uploading...' : 'upload'}
       </button>
 
       {token && (
-        <div className="mt-6 p-3 bg-green-900/20 border border-green-800 rounded text-green-300 text-sm break-all">
+        <div className="mt-6 p-3 bg-green-900/20 border border-green-700 rounded-xl text-green-300 text-sm break-all shadow-md">
           token: {token}
         </div>
       )}
