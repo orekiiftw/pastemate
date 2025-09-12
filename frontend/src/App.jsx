@@ -1,180 +1,95 @@
-import React, { useState } from "react";
-import MultiInput from "./components/MultiInput";
-import FetchContent from "./components/FetchContent";
+import React, { useState } from 'react';
+import MultiInput from './components/MultiInput';
+import FetchContent from './components/FetchContent';
 
 function App() {
   const [activeComponent, setActiveComponent] = useState(null);
 
   return (
-    <div className="App flex min-h-screen flex-col bg-background text-foreground">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b bg-white/70 backdrop-blur-md dark:bg-black/40">
-        <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-md bg-black text-white dark:bg-white dark:text-black">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="size-4"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </div>
-            <span className="text-sm font-semibold tracking-tight">
-              PasteMate
-            </span>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-[#0a0a0a] via-[#111] to-[#0a0a0a] text-gray-200 font-mono">
+      <header className="backdrop-blur-lg bg-white/5 border border-white/10 rounded-b-xl shadow-2xl">
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+          <h1 className="text-2xl font-bold tracking-wider">
+            <span className="text-cyan-400">{'>'}</span> pastemate
+          </h1>
           <nav>
             <button
               onClick={() => setActiveComponent(null)}
-              className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="text-gray-300 hover:text-cyan-300 transition-colors"
             >
-              Home
+              ~/
             </button>
           </nav>
         </div>
       </header>
 
-      {/* Main */}
-      <main className="container mx-auto flex w-full flex-1 px-4 py-10">
+      <main className="max-w-5xl mx-auto px-6 py-12">
         {activeComponent === null ? (
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight">
-              Share. Fetch. Simple.
-            </h2>
-            <p className="mt-2 text-muted-foreground">
-              The easiest way to share text or files and retrieve them using a
-              token.
-            </p>
+          <div className="max-w-2xl mx-auto mt-20 text-center">
+            <h2 className="text-3xl font-bold text-gray-100 mb-6">Welcome to pastemate</h2>
+            <p className="text-lg text-gray-400 mb-10">Share & retrieve in a blink.</p>
 
-            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="group rounded-xl border bg-card p-6 shadow-sm transition hover:shadow-md">
-                <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="size-5 opacity-70"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-medium">Upload Content</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Share text or files and get a token to access them later.
-                </p>
-                <button
-                  onClick={() => setActiveComponent("upload")}
-                  className="mt-5 w-full rounded-md bg-foreground px-4 py-2 text-sm text-background transition hover:bg-foreground/90"
-                >
-                  Upload
-                </button>
-              </div>
-
-              <div className="group rounded-xl border bg-card p-6 shadow-sm transition hover:shadow-md">
-                <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full border">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="size-5 opacity-70"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-medium">Fetch Content</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Retrieve shared content using a token.
-                </p>
-                <button
-                  onClick={() => setActiveComponent("fetch")}
-                  className="mt-5 w-full rounded-md bg-foreground px-4 py-2 text-sm text-background transition hover:bg-foreground/90"
-                >
-                  Fetch
-                </button>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <GlassCard
+                title="upload"
+                desc="Share text or files and get a token."
+                action={() => setActiveComponent('upload')}
+                accent="cyan"
+              />
+              <GlassCard
+                title="fetch"
+                desc="Retrieve content with a token."
+                action={() => setActiveComponent('fetch')}
+                accent="indigo"
+              />
             </div>
           </div>
-        ) : activeComponent === "upload" ? (
-          <div className="mx-auto w-full max-w-xl">
-            <div className="mb-4">
-              <button
-                onClick={() => setActiveComponent(null)}
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="size-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                  />
-                </svg>
-                Back
-              </button>
-            </div>
+        ) : activeComponent === 'upload' ? (
+          <div>
+            <BackButton onBack={() => setActiveComponent(null)} />
             <MultiInput />
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-xl">
-            <div className="mb-4">
-              <button
-                onClick={() => setActiveComponent(null)}
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="size-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                  />
-                </svg>
-                Back
-              </button>
-            </div>
+          <div>
+            <BackButton onBack={() => setActiveComponent(null)} />
             <FetchContent />
           </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t">
-        <div className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Anyshare
-        </div>
+      <footer className="text-center text-gray-600 text-xs py-8">
+        <p>© {new Date().getFullYear()} pastemate</p>
       </footer>
     </div>
   );
 }
+
+const GlassCard = ({ title, desc, action, accent }) => (
+  <div
+    onClick={action}
+    className={`
+      group relative overflow-hidden rounded-2xl border border-white/10
+      bg-white/5 backdrop-blur-xl cursor-pointer
+      hover:border-${accent}-400/50 hover:bg-white/10
+      transition-all duration-300 p-8
+    `}
+  >
+    <div className={`absolute top-0 right-0 text-7xl opacity-5 group-hover:opacity-10 text-${accent}-400`}>+</div>
+    <h3 className="text-xl font-semibold mb-2 capitalize">{title}</h3>
+    <p className="text-gray-400">{desc}</p>
+  </div>
+);
+
+const BackButton = ({ onBack }) => (
+  <button
+    onClick={onBack}
+    className="mb-6 flex items-center text-gray-400 hover:text-cyan-300 transition-colors"
+  >
+    <svg className="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+    </svg>
+    back
+  </button>
+);
 
 export default App;

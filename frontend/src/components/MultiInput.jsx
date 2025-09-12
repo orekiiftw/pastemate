@@ -1,199 +1,85 @@
-import { useState } from "react";
-import UploadFile from "./UploadFile";
+import { useState } from 'react';
+import UploadFile from './UploadFile';
 
-function MultiInput() {
-  const [selectedType, setSelectedType] = useState("Text");
-  const [text, setText] = useState("");
-  const [uploadedFile, setUploadedFile] = useState(null);
-  const [isUploaded, setIsUploaded] = useState(false);
-  const [token, setToken] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+export default function MultiInput() {
+  const [mode, setMode] = useState('Text');
+  const [text, setText] = useState('');
+  const [file, setFile] = useState(null);
+  const [token, setToken] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  async function fileUploadHandler() {
-    setIsLoading(true);
-    setError("");
-
-    const formData = new FormData();
-    formData.append("file", uploadedFile);
-
+  const upload = async () => {
+    setLoading(true); setError('');
     try {
-      const response = await fetch("https://pastemate-hjxw.vercel.app/api/upload-file", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) throw new Error("Upload failed");
-
-      const data = await response.json();
-      setToken(data.token);
-      setUploadedFile(null);
-      setIsUploaded(true);
-    } catch (error) {
-      console.error("Upload error:", error);
-      setError("Failed to upload file. Please try again.");
+      const url = mode === 'Text'
+        ? 'https://pastemate-hjxw.vercel.app/api/upload-text'
+        : 'https://pastemate-hjxw.vercel.app/api/upload-file';
+      const opts = mode === 'Text'
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }
+        : { method: 'POST', body: (() => { const d = new FormData(); d.append('file', file); return d; })() };
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error('Upload failed');
+      const { token: t } = await res.json();
+      mode === 'Text' ? setText('') : setFile(null);
+      setToken(t);
+    } catch {
+      setError('Upload failed');
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  }
-
-  async function TextUploadHandler() {
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const response = await fetch("https://pastemate-hjxw.vercel.app/api/upload-text", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-
-      if (!response.ok) throw new Error("Upload failed");
-
-      const data = await response.json();
-      setToken(data.dbResponse.token);
-      setText("");
-    } catch (error) {
-      console.error("Upload error:", error);
-      setError("Failed to upload text. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  function handleFileChange(file) {
-    setUploadedFile(file);
-    setIsUploaded(false);
-  }
-
-  function handleFileRemove() {
-    setUploadedFile(null);
-  }
+  };
 
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm">
-      <h2 className="text-xl font-semibold tracking-tight">Upload Content</h2>
+    <div className="max-w-md mx-auto backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+      <h2 className="text-xl font-bold mb-6">upload</h2>
 
-      {/* Segmented control */}
-      <div className="mt-4 rounded-lg border p-1">
-        <div className="grid grid-cols-2 gap-1">
+      <div className="flex gap-2 mb-6">
+        {['Text', 'File'].map((m) => (
           <button
-            onClick={() => setSelectedType("Text")}
-            className={`rounded-md px-3 py-2 text-sm transition ${
-              selectedType === "Text"
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:bg-muted/40"
+            key={m}
+            onClick={() => setMode(m)}
+            className={`flex-1 py-2 rounded-lg transition-all ${
+              mode === m
+                ? 'bg-cyan-900/30 border border-cyan-700 text-cyan-300'
+                : 'bg-black/20 border border-white/10 hover:border-white/20'
             }`}
           >
-            Text
+            {m}
           </button>
-          <button
-            onClick={() => setSelectedType("File")}
-            className={`rounded-md px-3 py-2 text-sm transition ${
-              selectedType === "File"
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:bg-muted/40"
-            }`}
-          >
-            File
-          </button>
-        </div>
+        ))}
       </div>
 
-      {selectedType === "Text" && (
-        <div className="mt-5 space-y-2">
-          <label className="text-sm text-muted-foreground">Text</label>
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="min-h-[140px] w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm outline-none ring-offset-background transition focus:border-ring focus:ring-[3px] focus:ring-ring/50"
-            placeholder="Enter your text here..."
-          />
-        </div>
+      {mode === 'Text' ? (
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg resize-none h-32 focus:outline-none focus:border-cyan-400"
+          placeholder="type here…"
+        />
+      ) : (
+        <UploadFile onFileChange={setFile} onFileRemove={() => setFile(null)} />
       )}
 
-      {selectedType === "File" && (
-        <div className="mt-5 space-y-2">
-          <label className="text-sm text-muted-foreground">File</label>
-          <UploadFile
-            onFileChange={handleFileChange}
-            onFileRemove={handleFileRemove}
-            isUploaded={isUploaded}
-          />
-
-          {uploadedFile && (
-            <div className="rounded-lg border bg-muted/30 p-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">{uploadedFile.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {(uploadedFile.size / 1024).toFixed(1)} KB
-                </span>
-              </div>
-
-              {uploadedFile.type.startsWith("image/") && (
-                <div className="mt-3 flex justify-center">
-                  <img
-                    src={URL.createObjectURL(uploadedFile)}
-                    alt="Preview"
-                    className="max-h-48 rounded-md object-contain"
-                  />
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {error && (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300">
-          {error}
-        </div>
-      )}
+      {error && <p className="mt-3 text-red-400 text-sm">{error}</p>}
 
       <button
-        className={`mt-5 w-full rounded-md px-4 py-2 text-sm font-medium transition ${
-          isLoading ||
-          (selectedType === "Text" && !text.trim()) ||
-          (selectedType === "File" && !uploadedFile)
-            ? "cursor-not-allowed bg-muted text-muted-foreground"
-            : "bg-foreground text-background hover:bg-foreground/90"
+        onClick={upload}
+        disabled={loading || (mode === 'Text' ? !text.trim() : !file)}
+        className={`mt-4 w-full py-2 rounded-lg font-medium transition-all active:scale-[0.98] ${
+          loading || (mode === 'Text' ? !text.trim() : !file)
+            ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+            : 'bg-cyan-900/30 border border-cyan-700 text-cyan-300 hover:bg-cyan-900/50'
         }`}
-        onClick={selectedType === "Text" ? TextUploadHandler : fileUploadHandler}
-        disabled={
-          isLoading ||
-          (selectedType === "Text" && !text.trim()) ||
-          (selectedType === "File" && !uploadedFile)
-        }
       >
-        {isLoading ? (
-          <span className="flex items-center justify-center gap-2">
-            <svg className="size-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            Uploading...
-          </span>
-        ) : (
-          "Upload"
-        )}
+        {loading ? 'uploading…' : 'upload'}
       </button>
 
       {token && (
-        <div className="mt-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900/40 dark:bg-green-900/20 dark:text-green-200">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-mono break-all">{token}</p>
-            <button
-              onClick={() => navigator.clipboard.writeText(token)}
-              className="rounded-md border px-2 py-1 text-xs transition hover:bg-muted"
-              title="Copy to clipboard"
-            >
-              Copy
-            </button>
-          </div>
+        <div className="mt-6 p-3 bg-green-900/20 border border-green-700 rounded-lg text-green-300 text-sm break-all">
+          token: {token}
         </div>
       )}
     </div>
   );
 }
-
-export default MultiInput;
