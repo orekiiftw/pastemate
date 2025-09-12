@@ -19,15 +19,21 @@ export default function MultiInput({ onBack }) {
         ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }
         : { method: 'POST', body: (() => { const d = new FormData(); d.append('file', file); return d; })() };
       const res = await fetch(url, opts);
-      if (!res.ok) throw new Error('Upload failed');
+      if (!res.ok) throw new Error(`Upload failed (status: ${res.status})`);
       const data = await res.json();
-      // FIX: Handle nested token for text, flat for file
-      const t = mode === 'Text' ? data.dbResponse?.token : data.token;
-      if (!t) throw new Error('No token in response');
+      console.log(`[DEBUG] ${mode} Upload Response:`, data); // DEBUG: Log raw response
+
+      // FIX: Robust token extraction (tries common paths)
+      let t = data.token || data.dbResponse?.token || data.data?.token;
+      if (!t) {
+        console.error('[DEBUG] No token found in response structure');
+        throw new Error('Upload succeeded but no token received');
+      }
+
       mode === 'Text' ? setText('') : setFile(null);
       setToken(t);
     } catch (err) {
-      console.error('Upload error:', err);
+      console.error('[DEBUG] Upload error:', err);
       setError('Upload failed – check console for details');
     } finally {
       setLoading(false);
