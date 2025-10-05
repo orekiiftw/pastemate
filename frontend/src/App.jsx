@@ -58,7 +58,7 @@ function App() {
       </main>
 
       <footer className="text-center text-gray-600 text-xs py-8">
-        <p>© {new Date().getFullYear()} pastemate</p>
+        <p>made by oreki</p>
       </footer>
     </div>
   );
